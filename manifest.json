@@ -1,0 +1,18 @@
+{
+  "name": "Red Chariots People",
+  "short_name": "RC People",
+  "description": "Employee management for Red Chariots Event Management & Technologies",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#e94b35",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
