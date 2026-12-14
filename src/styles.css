@@ -92,18 +92,18 @@ header { height: 72px; padding: 0 28px; background: rgba(255,255,255,.96); borde
 .view-tabs button { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 7px; padding: 9px 12px; font-size: 10px; font-weight: 700; }
 .view-tabs button.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 .attendance-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 11px; margin-bottom: 15px; }
-.dashboard-card { position: relative; min-height: 150px; padding: 17px; border-radius: 10px; color: #fff; overflow: hidden; }
+.dashboard-card { position: relative; min-height: 175px; padding: 17px; border-radius: 10px; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
 .dashboard-card.checked-in { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); }
 .dashboard-card.on-leave { background: linear-gradient(135deg, #4d78d4, #355fb9); }
 .dashboard-card.permissions { background: linear-gradient(135deg, #219653, #16763f); }
 .dashboard-card.scanner { background: linear-gradient(135deg, #7c5ce7, #6042c8); }
-.dashboard-card > div { display: flex; justify-content: space-between; gap: 8px; }
-.dashboard-card span { font-size: 11px; font-weight: 700; }
-.dashboard-card small { font-size: 9px; opacity: .78; }
+.dashboard-card > div { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+.dashboard-card span { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; white-space: normal; }
+.dashboard-card small { flex: 0 0 42%; max-width: 42%; min-width: 0; font-size: 9px; opacity: .78; text-align: right; }
 .dashboard-card strong { display: block; margin-top: 14px; font: 800 30px 'Manrope'; }
-.dashboard-card p { margin: 3px 0 0; font-size: 9px; opacity: .8; }
+.dashboard-card p { margin: 3px 0 12px; font-size: 9px; opacity: .8; }
 .dashboard-card > svg { position: absolute; right: 16px; bottom: 15px; opacity: .5; }
-.dashboard-card button { position: absolute; left: 17px; bottom: 15px; border: 0; background: rgba(255,255,255,.17); color: #fff; border-radius: 7px; padding: 7px 9px; font-size: 9px; font-weight: 700; }
+.dashboard-card button { position: static; align-self: flex-start; margin-top: auto; border: 0; background: rgba(255,255,255,.17); color: #fff; border-radius: 7px; padding: 7px 9px; font-size: 9px; font-weight: 700; white-space: nowrap; }
 .attendance-list { margin-bottom: 15px; }
 .employee-chip-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 5px 18px 18px; }
 .employee-chip-list span { padding: 7px 9px; border-radius: 999px; background: #f4f6f8; color: #5f6670; font-size: 9px; }
@@ -340,4 +340,154 @@ header { height: 72px; padding: 0 28px; background: rgba(255,255,255,.96); borde
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Shared typography and containment fixes */
+body { font-size: 14px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; line-height: 1.45; }
+p, span, strong, small, label { overflow-wrap: anywhere; }
+.panel-heading > div,
+.action-item > div:nth-child(2),
+.quick-action > div,
+.employee-person > div,
+.employee-meta,
+.record-row > div:nth-child(2),
+.attendance-side-list > div > div,
+.permission-list > div,
+.metric-card > div:last-child,
+.dashboard-card > div,
+.celebration-list > div > div,
+.holiday-list > div > div,
+.shift-list > div > div { min-width: 0; }
+.panel-heading { gap: 12px; padding: 18px 20px 14px; }
+.panel-heading h3 { font-size: 16px; line-height: 1.35; }
+.panel-heading span { font-size: 10px; line-height: 1.4; }
+.side-nav button { font-size: 13px; padding: 10px 11px; }
+.header-title h1 { font-size: 20px; }
+.header-title span { font-size: 10px; }
+.global-search input, .toolbar input { font-size: 13px; }
+.home-hero h2, .page-heading h2 { font-size: 28px; line-height: 1.25; }
+.home-hero p, .page-heading p { font-size: 14px; line-height: 1.5; }
+.button { min-height: 42px; padding: 10px 15px; font-size: 13px; white-space: nowrap; }
+.quick-action strong { font-size: 13px; }
+.quick-action small { font-size: 11px; }
+.attendance-toolbar label { font-size: 10px; }
+.attendance-toolbar input { height: 42px; padding: 0 12px; font-size: 14px; }
+.dashboard-card span { font-size: 13px; }
+.dashboard-card small, .dashboard-card p { font-size: 11px; }
+.dashboard-card button { padding: 8px 10px; font-size: 11px; }
+.attendance-head, .attendance-row { font-size: 12px; line-height: 1.45; }
+.attendance-head { font-size: 10px; }
+.attendance-side-list strong, .permission-list strong { font-size: 12px; }
+.attendance-side-list span, .permission-list span, .permission-list p { font-size: 11px; }
+.scanner-actions button { padding: 14px 10px; font-size: 11px; }
+.action-item strong { font-size: 13px; }
+.action-item > div:nth-child(2) span { font-size: 11px; }
+.summary-stats strong { font-size: 20px; }
+.summary-stats span, .summary-panel > p { font-size: 11px; }
+.metric-card span { font-size: 12px; }
+.metric-card strong { font-size: 22px; }
+.metric-card small { font-size: 11px; }
+.employee-person strong { font-size: 13px; }
+.employee-person span, .employee-meta small { font-size: 11px; }
+.employee-meta span { font-size: 12px; }
+.status { padding: 5px 9px; font-size: 11px; line-height: 1.3; }
+.simple-head, .simple-row { font-size: 12px; line-height: 1.45; }
+.simple-head { font-size: 10px; }
+.leave-name strong, .leave-dates strong { font-size: 13px; }
+.leave-name span, .leave-dates span { font-size: 11px; }
+.feature-grid strong, .feature-static strong { font-size: 13px; }
+.feature-grid small, .feature-static small { font-size: 11px; }
+.approval-banner strong { font-size: 14px; }
+.approval-banner p { font-size: 12px; }
+.record-row strong { font-size: 13px; }
+.record-row div:nth-child(2) span { font-size: 11px; }
+.modal { padding: 24px; }
+.form-grid label { font-size: 12px; }
+.form-grid input, .form-grid select { height: 44px; padding: 0 12px; font-size: 14px; }
+.form-grid textarea { padding: 12px; font-size: 14px; }
+.empty-state { font-size: 13px; line-height: 1.5; }
+.theme-popover button small { font-size: 11px; }
+
+.dashboard-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.celebration-list,
+.holiday-list,
+.shift-list { padding: 4px 20px 16px; }
+.celebration-list > div,
+.holiday-list > div,
+.shift-list > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.celebration-list > div:first-child,
+.holiday-list > div:first-child,
+.shift-list > div:first-child { border-top: 0; }
+.celebration-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.celebration-list strong,
+.celebration-list span,
+.celebration-list small,
+.holiday-list strong,
+.holiday-list span,
+.shift-list strong,
+.shift-list span { display: block; }
+.celebration-list strong,
+.holiday-list strong,
+.shift-list strong { font-size: 12px; line-height: 1.35; }
+.celebration-list span,
+.celebration-list small,
+.holiday-list span,
+.shift-list span { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.holiday-list time {
+  min-width: 50px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.shift-list > div > svg { flex: 0 0 auto; color: var(--brand); }
+
+@media (max-width: 1100px) {
+  .dashboard-details-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  .home-hero h2, .page-heading h2 { font-size: 24px; }
+  .button { min-height: 42px; }
+  .quick-action { min-width: 0; padding: 14px; }
+  .quick-action strong { font-size: 12px; }
+  .quick-action small { font-size: 10px; }
+  .dashboard-details-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dashboard-card { min-height: 175px; }
+  .dashboard-details-grid .panel:last-child { grid-column: 1 / -1; }
+  .panel-heading { padding: 16px 16px 12px; }
+  .panel-heading h3 { font-size: 15px; }
+  .celebration-list, .holiday-list, .shift-list { padding: 4px 16px 14px; }
+  .holiday-list time { min-width: 46px; }
+  .theme-popover { width: min(260px, calc(100vw - 28px)); }
+  .modal { padding: 20px; }
+}
+
+@media (max-width: 430px) {
+  .dashboard-details-grid { grid-template-columns: 1fr; }
+  .dashboard-details-grid .panel:last-child { grid-column: auto; }
 }

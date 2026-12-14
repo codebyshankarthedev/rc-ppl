@@ -129,6 +129,8 @@ function App() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const name = String(form.get('name') ?? '')
+    const dateOfBirth = String(form.get('dateOfBirth') ?? '')
+    const joiningDate = String(form.get('joiningDate') ?? '')
     const initials = name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
     const employee = {
       employeeId: String(form.get('employeeId') ?? ''),
@@ -138,7 +140,11 @@ function App() {
       email: String(form.get('email') ?? ''),
       phone: String(form.get('phone') ?? ''),
       status: 'Active' as const,
-      joined: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      joined: joiningDate
+        ? new Date(`${joiningDate}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+        : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      joiningDate,
+      dateOfBirth,
       avatar: initials,
     }
 
@@ -319,7 +325,14 @@ function App() {
           setTheme={changeTheme}
         />
         <div className="content">
-          {page === 'home' && <HomeDashboard employees={employees} leaves={leaves} navigate={navigate} />}
+          {page === 'home' && (
+            <HomeDashboard
+              employees={employees}
+              leaves={leaves}
+              attendanceRecords={attendanceRecords}
+              navigate={navigate}
+            />
+          )}
           {page === 'people' && (
             <People
               employees={filteredEmployees}

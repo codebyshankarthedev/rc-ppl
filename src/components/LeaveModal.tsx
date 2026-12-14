@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type { Employee } from '../types'
+import { openDatePicker } from '../utils/datePicker'
 
 export function LeaveModal({ employees, onClose, onSubmit }: {
   employees: Employee[]
@@ -20,8 +21,8 @@ export function LeaveModal({ employees, onClose, onSubmit }: {
             {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
           </select></label>
           <label>Leave type<select name="type" required><option>Casual</option><option>Sick</option><option>Annual</option></select></label>
-          <label>From<input name="from" type="date" required /></label>
-          <label>To<input name="to" type="date" required /></label>
+          <label onClick={openDatePicker}>From<input name="from" type="date" required /></label>
+          <label onClick={openDatePicker}>To<input name="to" type="date" required /></label>
           <label className="full-field">Reason<textarea name="reason" required placeholder="Reason for leave" /></label>
         </div>
         <div className="modal-actions">

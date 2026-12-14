@@ -2,6 +2,7 @@ import { Camera, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { AttendanceAction, Employee } from '../types'
+import { openDatePicker } from '../utils/datePicker'
 
 export function AttendanceActionModal({ action, employees, onClose, onSubmit }: {
   action: AttendanceAction
@@ -61,7 +62,7 @@ export function AttendanceActionModal({ action, employees, onClose, onSubmit }: 
             <option value="">Select employee</option>
             {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
           </select></label>
-          <label>Date<input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></label>
+          <label onClick={openDatePicker}>Date<input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></label>
           <label>Time<input name="time" type="time" required defaultValue={new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} /></label>
           {action.includes('Permission') && <label>Permission reason<textarea name="reason" required placeholder="Reason for permission" /></label>}
         </div>

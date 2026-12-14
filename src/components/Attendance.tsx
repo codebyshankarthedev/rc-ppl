@@ -7,6 +7,7 @@ import type {
   LeaveRequest,
   PermissionRecord,
 } from '../types'
+import { openDatePicker } from '../utils/datePicker'
 
 type AttendanceView = 'daily' | '30days' | '90days'
 
@@ -71,7 +72,7 @@ export function Attendance({ employees, attendanceRecords, permissions, leaves, 
       </div>
 
       <section className="attendance-toolbar">
-        <label>Date<input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>
+        <label onClick={openDatePicker}>Date<input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>
         <div className="view-tabs">
           <button className={view === 'daily' ? 'active' : ''} onClick={() => setView('daily')}>Daily Log</button>
           <button className={view === '30days' ? 'active' : ''} onClick={() => setView('30days')}>Last 30 Days</button>

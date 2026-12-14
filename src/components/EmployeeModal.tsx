@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import type { FormEvent } from 'react'
+import { openDatePicker } from '../utils/datePicker'
 
 export function EmployeeModal({ onClose, onSubmit }: {
   onClose: () => void
@@ -19,6 +20,8 @@ export function EmployeeModal({ onClose, onSubmit }: {
           <label>Email<input name="email" type="email" required placeholder="name@redchariots.com" /></label>
           <label>Phone<input name="phone" required placeholder="+91 98765 43210" /></label>
           <label>Employee ID<input name="employeeId" placeholder="RC-001" /></label>
+          <label onClick={openDatePicker}>Date of birth<input name="dateOfBirth" type="date" required /></label>
+          <label onClick={openDatePicker}>Joining date<input name="joiningDate" type="date" required /></label>
         </div>
         <div className="modal-actions">
           <button type="button" className="button secondary" onClick={onClose}>Cancel</button>

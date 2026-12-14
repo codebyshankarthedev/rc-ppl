@@ -34,6 +34,8 @@ export type Employee = {
   phone: string
   status: 'Active' | 'On Leave'
   joined: string
+  joiningDate?: string
+  dateOfBirth?: string
   avatar: string
 }
 

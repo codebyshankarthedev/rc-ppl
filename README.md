@@ -61,6 +61,11 @@ Red Chariots People is a responsive employee-management and HRMS application for
 - Permission details and attendance photos
 - Selectable dashboard color themes
 - Mobile dashboard grid layout
+- Birthday and work-anniversary display for all dashboard users
+- Annual government holiday section
+- General shift display: Monday–Friday 9:30 AM–6:00 PM, Saturday 9:30 AM–1:00 PM
+- Date-picker opening from the full date field/label area
+- Shared typography, spacing, wrapping, and container containment fixes
 - Empty-state handling for attendance, leave, payroll, and module screens
 - Local browser persistence
 - PWA manifest and service worker
@@ -458,6 +463,15 @@ When Firebase is configured, the app uses these collections:
 | `settings/dashboard` | Onboarding approval and dashboard theme |
 
 Firestore documents are synchronized in real time.
+
+Employee profiles include:
+
+- `dateOfBirth`
+- `joiningDate`
+- `employeeId`
+- Name, role, department, email, phone, status, and avatar
+
+The dashboard uses `dateOfBirth` and `joiningDate` to show birthday and work-anniversary events for every user.
 
 ### Browser fallback storage
 
