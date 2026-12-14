@@ -1,6 +1,10 @@
 .copilot-azure/
 node_modules/
 dist/
+dist-godaddy.zip
+.env
+.env.local
+.env.*.local
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts

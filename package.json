@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:godaddy",
+    "build:godaddy": "tsc -b && vite build --base=/",
+    "build:github": "tsc -b && vite build --base=/rc-ppl/",
+    "package:godaddy": "npm run build:godaddy && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-godaddy.ps1",
     "preview": "vite preview",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "npm run cap:sync && cap open android",
@@ -16,6 +19,7 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/haptics": "^7.0.2",
     "@capacitor/status-bar": "^7.0.3",
+    "firebase": "^13.5.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

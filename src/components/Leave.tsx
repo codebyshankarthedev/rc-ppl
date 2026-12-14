@@ -2,13 +2,14 @@ import { CalendarCheck, CalendarDays, Clock3, Plus, ShieldCheck } from 'lucide-r
 import type { LeaveRequest } from '../types'
 import { Metric } from './Ui'
 
-export function Leave({ leaves, updateLeave }: {
+export function Leave({ leaves, updateLeave, onApplyLeave }: {
   leaves: LeaveRequest[]
-  updateLeave: (id: number, status: LeaveRequest['status']) => void
+  updateLeave: (id: string, status: LeaveRequest['status']) => void
+  onApplyLeave: () => void
 }) {
   return (
     <>
-      <div className="page-heading"><div><span>Time off</span><h2>Leave</h2><p>Manage leave policies, balances and approvals.</p></div><button className="button primary"><Plus size={17} /> Apply leave</button></div>
+      <div className="page-heading"><div><span>Time off</span><h2>Leave</h2><p>Manage leave policies, balances and approvals.</p></div><button className="button primary" onClick={onApplyLeave}><Plus size={17} /> Apply leave</button></div>
       <section className="metric-grid">
         <Metric label="Casual leave" value="0 days" detail="No policy set" tone="green" icon={CalendarDays} />
         <Metric label="Sick leave" value="0 days" detail="No policy set" tone="coral" icon={ShieldCheck} />

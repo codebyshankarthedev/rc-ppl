@@ -7,7 +7,7 @@ Red Chariots People is a responsive employee-management and HRMS application for
 - Application name: `Red Chariots People`
 - Capacitor app ID: `com.redchariots.people`
 
-> **Important:** This repository currently contains a frontend-only demonstration. Employee, leave, and approval data are stored in browser `localStorage`. There is no real authentication, server database, API, or role-based authorization yet.
+> **Important:** The app supports Firebase Firestore for shared backend data. Firebase configuration is required for production use. Without configuration, the app falls back to browser `localStorage`. Anonymous Firebase Auth is used for the current prototype; real admin authentication and role-based authorization are still required before production.
 
 ## Contents
 
@@ -52,6 +52,15 @@ Red Chariots People is a responsive employee-management and HRMS application for
 - Employee add form
 - Employee search
 - Employee status display
+- Firebase Firestore synchronization
+- Anonymous Firebase authentication for protected Firestore access
+- Digital attendance dashboard with daily, 30-day, and 90-day views
+- Check-in, check-out, late permission, early check-out, and apply-leave actions
+- Camera capture for attendance records
+- On-leave and not-checked-in employee lists
+- Permission details and attendance photos
+- Selectable dashboard color themes
+- Mobile dashboard grid layout
 - Empty-state handling for attendance, leave, payroll, and module screens
 - Local browser persistence
 - PWA manifest and service worker
@@ -102,7 +111,8 @@ Red Chariots People is a responsive employee-management and HRMS application for
 | iOS | Capacitor iOS project |
 | PWA | Web App Manifest + service worker |
 | Hosting | GitHub Pages |
-| Local data | Browser `localStorage` |
+| Backend | Firebase Authentication + Cloud Firestore |
+| Offline fallback | Browser `localStorage` |
 
 ## Quick start
 
@@ -121,6 +131,29 @@ cd C:\Users\shank\Documents\projects\rc-ppl
 npm ci
 ```
 
+### Configure Firebase
+
+Copy `.env.example` to `.env.local`:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Fill in the Firebase web configuration values:
+
+```text
+VITE_FIREBASE_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN
+VITE_FIREBASE_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET
+VITE_FIREBASE_MESSAGING_SENDER_ID
+VITE_FIREBASE_APP_ID
+```
+
+If these values are missing, the app continues to use browser `localStorage` for local development.
+
+Enable **Anonymous** authentication in Firebase Authentication. The app uses anonymous Firebase Auth so Firestore rules can require authentication.
+
 ### Run locally
 
 ```powershell
@@ -132,7 +165,7 @@ Vite prints the local URL, normally `http://localhost:5173`.
 ### Build
 
 ```powershell
-npm run build
+npm run build:github
 ```
 
 The production output is written to `dist/`.
@@ -308,7 +341,7 @@ Do not use only a browser-visible role check. The backend must enforce permissio
 2. Select **Onboarding** from the sidebar.
 3. Select **Approve onboarding**.
 4. The approval state changes to `Approved`.
-5. The state is saved in browser `localStorage`.
+5. The state is saved to Firebase Firestore when configured, or browser `localStorage` when Firebase is unavailable.
 6. The People screen enables **Add employee**.
 
 The approval state key is:
@@ -412,9 +445,23 @@ For production, load departments from the database so administrators can create 
 
 ## Data storage
 
-### Current browser storage
+### Firebase data collections
 
-The app uses browser `localStorage`.
+When Firebase is configured, the app uses these collections:
+
+| Collection | Purpose |
+|---|---|
+| `employees` | Employee profiles |
+| `leaveRequests` | Leave requests and approval status |
+| `attendanceRecords` | Check-in, check-out, status, and photo |
+| `permissions` | Late check-in and early check-out permission records |
+| `settings/dashboard` | Onboarding approval and dashboard theme |
+
+Firestore documents are synchronized in real time.
+
+### Browser fallback storage
+
+When Firebase configuration is missing, the app uses browser `localStorage`.
 
 | Key | Purpose |
 |---|---|
@@ -435,9 +482,11 @@ The application reads these keys at startup and writes changes whenever state ch
 - Multiple users cannot share the same employee database.
 - A user can edit browser storage manually.
 
-### Recommended production database
+### Production database and authorization
 
-Use a backend database such as:
+Firebase Firestore is the current backend. For production, add real authentication and role-based rules. A separate database is not required unless the organization prefers another system.
+
+Other supported database choices include:
 
 - PostgreSQL
 - Amazon Aurora PostgreSQL
@@ -543,7 +592,7 @@ The iOS project requires macOS and Xcode.
 
 ### Native app limitations
 
-- The current native apps use the frontend-only localStorage model.
+- The current native apps use Firebase when configured and localStorage as a fallback.
 - Native data is not shared with GitHub Pages.
 - Native app data is not synchronized with browser data.
 - Authentication and server storage are required for shared employee data.
@@ -589,7 +638,7 @@ The `gh-pages` branch contains only the built `dist/` files plus `.nojekyll`.
 1. Build:
 
    ```powershell
-   npm run build
+   npm run build:github
    ```
 
 2. Copy `dist/` to a temporary Git repository.
@@ -617,12 +666,103 @@ git push origin main
 
 Then rebuild and update the `gh-pages` branch with the new `dist/` files.
 
+## GoDaddy deployment
+
+Yes, this application can be deployed to GoDaddy.
+
+The app is a static Vite frontend, so it can run on GoDaddy shared hosting, cPanel, or a GoDaddy Linux hosting plan. A Node.js server is not required for the current frontend.
+
+### Build for a GoDaddy domain root
+
+```powershell
+npm run build:godaddy
+```
+
+This creates a root-domain build in `dist/`. The asset URLs are generated for `/` instead of the GitHub Pages `/rc-ppl/` path.
+
+### Create an upload ZIP
+
+```powershell
+npm run package:godaddy
+```
+
+This creates:
+
+```text
+dist-godaddy.zip
+```
+
+The ZIP contains only the files inside `dist/`, ready to upload to GoDaddy.
+
+### Upload with GoDaddy cPanel
+
+1. Sign in to GoDaddy.
+2. Open **Web Hosting** and launch **cPanel**.
+3. Open **File Manager**.
+4. Open `public_html`.
+5. Upload `dist-godaddy.zip`.
+6. Extract the ZIP inside `public_html`.
+7. Ensure `index.html`, `manifest.json`, `sw.js`, `assets/`, and `icons/` are directly inside `public_html`.
+8. Remove the ZIP after extraction.
+9. Open your domain in a browser.
+
+Do not upload the project root or the `src/` folder. Upload only the contents of `dist/`.
+
+### Upload to a subfolder
+
+If the app is hosted at a URL such as:
+
+```text
+https://example.com/hrms/
+```
+
+build with:
+
+```powershell
+npx vite build --base=/hrms/
+```
+
+Then upload the `dist/` contents to the `public_html/hrms/` folder.
+
+### GoDaddy domain and SSL
+
+- Configure the domain or subdomain in GoDaddy.
+- Point the domain to the hosting account.
+- Enable the free SSL certificate.
+- Use `https://` for the live app.
+- If the domain is not yet connected, wait for DNS propagation.
+
+### API and backend integration
+
+The current app uses Firebase Firestore when configured. It falls back to browser `localStorage` when Firebase configuration is missing. It does not call a custom backend API yet.
+
+After the developer provides the API details, add the API base URL and endpoint contract to the frontend. The API can be hosted:
+
+- On GoDaddy hosting, if the plan supports a server-side runtime
+- On another server or cloud provider
+- On a separate API subdomain
+
+The frontend can be deployed to GoDaddy while the API is hosted separately. The API must allow the frontend domain through CORS.
+
+Do not place API secrets or database passwords in frontend code.
+
+### Current GoDaddy limitations
+
+- GoDaddy shared hosting is suitable for the current static frontend.
+- A server-side Node.js API requires a GoDaddy plan that supports Node.js or a separate backend host.
+- Browser `localStorage` data will not synchronize across users or devices.
+- Authentication and role authorization require a real backend.
+- Employee details must be loaded from the API before production use.
+
 ## Build and quality commands
 
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start Vite development server |
-| `npm run build` | Type-check and create production build |
+| `npm run build` | Build a GoDaddy root-domain production app |
+| `npm run build:godaddy` | Build explicitly for a GoDaddy domain root |
+| `npm run build:github` | Build for GitHub Pages `/rc-ppl/` path |
+| `npm run package:godaddy` | Build and create `dist-godaddy.zip` |
 | `npm run preview` | Preview production build |
 | `npm run cap:sync` | Build and sync web files to Android/iOS |
 | `npm run cap:android` | Sync and open Android Studio |

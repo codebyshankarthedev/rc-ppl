@@ -25,7 +25,8 @@ export type Page =
   | 'settings'
 
 export type Employee = {
-  id: number
+  id: string
+  employeeId?: string
   name: string
   role: string
   department: string
@@ -37,14 +38,50 @@ export type Employee = {
 }
 
 export type LeaveRequest = {
-  id: number
+  id: string
+  employeeId?: string
   employee: string
   type: 'Casual' | 'Sick' | 'Annual'
   from: string
   to: string
   days: number
   status: 'Pending' | 'Approved' | 'Rejected'
+  reason?: string
 }
+
+export type AttendanceRecord = {
+  id: string
+  employeeId: string
+  employeeName: string
+  date: string
+  checkIn?: string
+  checkOut?: string
+  status: 'Present' | 'Late' | 'On Leave' | 'Absent'
+  photoUrl?: string
+}
+
+export type PermissionRecord = {
+  id: string
+  employeeId: string
+  employeeName: string
+  date: string
+  timing: string
+  reason: string
+  type: 'Late Check-In' | 'Early Check-Out'
+}
+
+export type DashboardTheme = 'red' | 'blue' | 'green' | 'purple' | 'orange' | 'teal'
+
+export type DashboardSettings = {
+  onboardingApproved: boolean
+  dashboardTheme: DashboardTheme
+}
+
+export type AttendanceAction =
+  | 'Check In'
+  | 'Late Check-In (Permission)'
+  | 'Early Check-Out (Permission)'
+  | 'Check Out'
 
 export type ModuleDefinition = {
   page: Page

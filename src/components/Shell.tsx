@@ -1,6 +1,7 @@
 import { Bell, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { mobileNavItems, navGroups } from '../data/navigation'
-import type { Page } from '../types'
+import type { DashboardTheme, Page } from '../types'
+import { ThemeSelector } from './ThemeSelector'
 
 export function Sidebar({ page, open, onClose, navigate }: {
   page: Page
@@ -39,11 +40,13 @@ export function Sidebar({ page, open, onClose, navigate }: {
   )
 }
 
-export function Header({ title, search, setSearch, onMenu }: {
+export function Header({ title, search, setSearch, onMenu, theme, setTheme }: {
   title: string
   search: string
   setSearch: (value: string) => void
   onMenu: () => void
+  theme: DashboardTheme
+  setTheme: (theme: DashboardTheme) => void
 }) {
   return (
     <header>
@@ -58,6 +61,7 @@ export function Header({ title, search, setSearch, onMenu }: {
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people and modules" />
         </label>
         <button className="icon-button" aria-label="Notifications"><Bell size={19} /><i /></button>
+        <ThemeSelector theme={theme} onChange={setTheme} />
         <div className="avatar coral">UA</div>
       </div>
     </header>
