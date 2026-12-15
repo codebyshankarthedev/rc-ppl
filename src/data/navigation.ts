@@ -7,6 +7,7 @@ import {
   Clock3,
   FileText,
   GraduationCap,
+  Gauge,
   Home,
   Layers3,
   MessageCircle,
@@ -56,7 +57,7 @@ export const navGroups: { label: string; items: NavigationItem[] }[] = [
   {
     label: 'Grow',
     items: [
-      { page: 'performance', label: 'Performance', icon: ChartNoAxesColumn },
+      { page: 'performance', label: 'Performance', icon: Gauge },
       { page: 'okr', label: 'OKRs', icon: Sparkles },
       { page: 'compensation', label: 'Compensation', icon: CircleDollarSign },
       { page: 'learning', label: 'Learning', icon: GraduationCap },

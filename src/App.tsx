@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Attendance } from './components/Attendance'
 import { AttendanceActionModal } from './components/AttendanceActionModal'
+import { CommunicationScreen } from './components/CommunicationScreen'
 import { EmployeeModal } from './components/EmployeeModal'
 import { Header, MobileNav, Sidebar } from './components/Shell'
 import { HomeDashboard } from './components/HomeDashboard'
@@ -146,6 +147,9 @@ function App() {
       joiningDate,
       dateOfBirth,
       avatar: initials,
+      faceUrl: String(form.get('faceUrl') ?? ''),
+      faceDescriptor: JSON.parse(String(form.get('faceDescriptor') ?? '[]')) as number[],
+      fingerprintRegistered: form.get('fingerprintRegistered') === 'true',
     }
 
     try {
@@ -188,7 +192,7 @@ function App() {
     const leave = {
       employeeId,
       employee: employee?.name ?? 'Employee',
-      type: String(form.get('type') ?? 'Casual') as LeaveRequest['type'],
+      type: String(form.get('type') ?? 'Planned') as LeaveRequest['type'],
       from,
       to,
       days,
@@ -321,16 +325,20 @@ function App() {
           search={search}
           setSearch={setSearch}
           onMenu={() => setSidebarOpen(true)}
+          onCommunication={() => navigate('communication')}
+          navigate={navigate}
           theme={dashboardTheme}
           setTheme={changeTheme}
         />
-        <div className="content">
+        <div className={page === 'home' ? 'content target-content' : 'content'}>
           {page === 'home' && (
             <HomeDashboard
               employees={employees}
               leaves={leaves}
               attendanceRecords={attendanceRecords}
+              permissions={permissions}
               navigate={navigate}
+              onCheckIn={() => setAttendanceAction('Check In')}
             />
           )}
           {page === 'people' && (
@@ -338,7 +346,6 @@ function App() {
               employees={filteredEmployees}
               search={search}
               setSearch={setSearch}
-              onboardingApproved={onboardingApproved}
               onAdd={() => setShowEmployeeModal(true)}
             />
           )}
@@ -353,6 +360,7 @@ function App() {
             />
           )}
           {page === 'leave' && <Leave leaves={leaves} updateLeave={updateLeave} onApplyLeave={() => setShowLeaveModal(true)} />}
+          {page === 'communication' && <CommunicationScreen />}
           {page === 'payroll' && <Payroll employees={employees} />}
           {page === 'onboarding' && (
             <OnboardingScreen
@@ -360,12 +368,12 @@ function App() {
               onApprove={approveOnboarding}
             />
           )}
-          {module && page !== 'onboarding' && (
+          {module && page !== 'onboarding' && page !== 'communication' && (
             <ModuleScreen module={module} onAction={(action) => setToast(action)} />
           )}
         </div>
       </main>
-      <MobileNav page={page} navigate={navigate} />
+      <MobileNav page={page} navigate={navigate} onCommunication={() => navigate('communication')} />
       {showEmployeeModal && <EmployeeModal onClose={() => setShowEmployeeModal(false)} onSubmit={addEmployee} />}
       {showLeaveModal && <LeaveModal employees={employees} onClose={() => setShowLeaveModal(false)} onSubmit={addLeave} />}
       {attendanceAction && (
@@ -373,6 +381,7 @@ function App() {
           action={attendanceAction}
           employees={employees}
           onClose={() => setAttendanceAction(undefined)}
+          onActionChange={setAttendanceAction}
           onSubmit={saveAttendanceAction}
         />
       )}

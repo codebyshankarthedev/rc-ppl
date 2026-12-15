@@ -1,4 +1,4 @@
-import { Check, Palette } from 'lucide-react'
+import { Check, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { dashboardThemes } from '../data/themes'
 import type { DashboardTheme } from '../types'
@@ -13,7 +13,7 @@ export function ThemeSelector({ theme, onChange }: {
   return (
     <div className="theme-selector">
       <button className="icon-button" onClick={() => setOpen((current) => !current)} aria-label="Choose dashboard color">
-        <Palette size={19} />
+        <Settings size={19} />
         <i style={{ background: selected.brand }} />
       </button>
       {open && (

@@ -1,106 +1,181 @@
-import { CalendarCheck, CalendarDays, Clock3, FileText, Gift, MessageCircle, Timer } from 'lucide-react'
-import { governmentHolidays } from '../data/holidays'
-import type { AttendanceRecord, Employee, LeaveRequest, Page } from '../types'
-import { ActionItem, QuickAction } from './Ui'
+import { Camera, Clock3, Ellipsis, HelpCircle, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { AttendanceRecord, Employee, LeaveRequest, Page, PermissionRecord } from '../types'
 
-export function HomeDashboard({ employees, leaves, attendanceRecords, navigate }: {
+const logoUrl = `${import.meta.env.BASE_URL}images/logo-1121.png`
+const defaultCoverUrl = 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1600&q=88'
+
+function readImage(key: string, fallback: string) {
+  try {
+    return localStorage.getItem(key) || fallback
+  } catch {
+    return fallback
+  }
+}
+
+export function HomeDashboard({ employees, leaves, attendanceRecords, permissions, navigate, onCheckIn }: {
   employees: Employee[]
   leaves: LeaveRequest[]
   attendanceRecords: AttendanceRecord[]
+  permissions: PermissionRecord[]
   navigate: (page: Page) => void
+  onCheckIn: () => void
 }) {
-  const today = new Date()
-  const todayIso = today.toISOString().slice(0, 10)
-  const monthDay = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  const present = attendanceRecords.filter((record) => record.date === todayIso).length
-  const pendingLeaves = leaves.filter((leave) => leave.status === 'Pending')
-  const celebrations = employees.flatMap((employee) => {
-    const events: { id: string; name: string; label: string; detail: string }[] = []
-    if (employee.dateOfBirth?.slice(5) === monthDay) {
-      events.push({ id: `${employee.id}-birthday`, name: employee.name, label: 'Birthday', detail: 'Birthday today' })
-    }
-    if (employee.joiningDate?.slice(5) === monthDay) {
-      const years = today.getFullYear() - Number(employee.joiningDate.slice(0, 4))
-      events.push({
-        id: `${employee.id}-anniversary`,
+  const [coverPhoto, setCoverPhoto] = useState(() => readImage('rc-cover-photo-v2', defaultCoverUrl))
+  const [profilePhoto, setProfilePhoto] = useState(() => readImage('rc-profile-photo-v2', logoUrl))
+  const [now, setNow] = useState(() => new Date())
+  const [showWorkTotal, setShowWorkTotal] = useState(false)
+  const todayIso = new Date().toISOString().slice(0, 10)
+  const reportees = employees.length
+    ? employees.slice(0, 3).map((employee, index) => {
+      const leave = leaves.find((item) => item.employeeId === employee.id && item.status !== 'Rejected')
+      const attendance = attendanceRecords.find((item) => item.employeeId === employee.id && item.date === todayIso)
+      const permission = permissions.find((item) => item.employeeId === employee.id && item.date === todayIso)
+      return {
+        id: employee.employeeId ?? `S${index + 1}`,
         name: employee.name,
-        label: 'Work anniversary',
-        detail: years > 0 ? `${years}-year work anniversary` : 'Work anniversary',
-      })
+        status: leave ? `${leave.type} leave` : permission ? permission.type : attendance?.checkIn ? 'Checked-in' : 'Yet to check-in',
+        avatar: employee.avatar,
+      }
+    })
+    : []
+  const profileName = employees[0]?.name ?? 'Shankar Shanmugam'
+  const profileEmployeeId = employees[0]?.employeeId ?? '1'
+  const indianHour = Number(new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date()))
+  const greeting = indianHour < 12 ? 'Good Morning' : indianHour < 17 ? 'Good Afternoon' : indianHour < 21 ? 'Good Evening' : 'Good Night'
+  const todayAttendance = attendanceRecords.filter((record) => record.date === todayIso)
+  const totalMinutes = todayAttendance.reduce((total, record) => {
+    if (!record.checkIn) return total
+    const toMinutes = (time: string) => {
+      const [hours, minutes] = time.split(':').map(Number)
+      return hours * 60 + minutes
     }
-    return events
-  })
-  const currentYearHolidays = governmentHolidays.filter((holiday) => holiday.date.startsWith(String(today.getFullYear())))
+    const end = record.checkOut ? toMinutes(record.checkOut) : now.getHours() * 60 + now.getMinutes()
+    return total + Math.max(0, end - toMinutes(record.checkIn))
+  }, 0)
+  const workTotal = `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const updateImage = (event: React.ChangeEvent<HTMLInputElement>, key: string, setImage: (value: string) => void) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return
+      setImage(reader.result)
+      try {
+        localStorage.setItem(key, reader.result)
+      } catch {
+        setImage(reader.result)
+      }
+    }
+    reader.readAsDataURL(file)
+  }
 
   return (
-    <>
-      <div className="home-hero">
-        <div><span>Red Chariots People</span><h2>Welcome to Red Chariots People</h2><p>Employee details appear only after onboarding is approved.</p></div>
-        <div className="hero-actions">
-          <button className="button secondary" onClick={() => navigate('attendance')}><Clock3 size={17} /> Check in</button>
-          <button className="button primary" onClick={() => navigate('people')}><CalendarCheck size={17} /> Add employee</button>
-        </div>
-      </div>
-      <section className="quick-grid">
-        <QuickAction icon={CalendarCheck} label="Check in" detail="Mark attendance" onClick={() => navigate('attendance')} />
-        <QuickAction icon={CalendarDays} label="Apply leave" detail="Submit time off" onClick={() => navigate('leave')} />
-        <QuickAction icon={Timer} label="Log time" detail="Add timesheet" onClick={() => navigate('timesheets')} />
-        <QuickAction icon={FileText} label="Upload document" detail="Employee files" onClick={() => navigate('documents')} />
-        <QuickAction icon={MessageCircle} label="Ask HR" detail="Create support ticket" onClick={() => navigate('helpdesk')} />
-      </section>
-      <section className="overview-grid">
-        <div className="panel action-panel">
-          <div className="panel-heading"><div><span>My actions</span><h3>Action list</h3></div><button onClick={() => navigate('leave')}>View all</button></div>
-          <div className="action-list">
-            {pendingLeaves.length ? pendingLeaves.map((leave) => (
-              <ActionItem key={leave.id} icon={CalendarDays} title="Leave request" detail={`${leave.type} leave · ${leave.days} day(s)`} status="Pending" />
-            )) : <div className="empty-state compact">No pending actions.</div>}
-          </div>
-        </div>
-        <div className="panel summary-panel">
-          <div className="panel-heading"><div><span>Today</span><h3>Team summary</h3></div></div>
-          <div className="summary-stats">
-            <div><strong>{employees.length}</strong><span>Total employees</span></div>
-            <div><strong>{present}</strong><span>Present</span></div>
-            <div><strong>{employees.length - present}</strong><span>On leave</span></div>
-            <div><strong>0%</strong><span>Attendance</span></div>
-          </div>
-          <div className="attendance-bar"><i style={{ width: '0%' }} /></div>
-          <p>No attendance data yet.</p>
+    <div className="workspace-dashboard">
+      <section className="workspace-hero">
+        <div
+          className="workspace-hero-photo"
+          style={{ backgroundImage: `linear-gradient(90deg, rgba(20,61,38,.78), rgba(20,61,38,.08) 55%, rgba(20,61,38,.2)), url("${coverPhoto}")` }}
+        >
+          <label className="cover-photo-edit" title="Change cover photo">
+            <Camera size={17} />
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => updateImage(event, 'rc-cover-photo-v2', setCoverPhoto)}
+            />
+          </label>
         </div>
       </section>
-      <section className="dashboard-details-grid">
-        <div className="panel">
-          <div className="panel-heading"><div><span>People</span><h3>Birthdays & anniversaries</h3></div><button onClick={() => navigate('people')}>Directory</button></div>
-          <div className="celebration-list">
-            {celebrations.length ? celebrations.map((event) => (
-              <div key={event.id}>
-                <div className="celebration-icon"><Gift size={18} /></div>
-                <div><strong>{event.name}</strong><span>{event.label}</span><small>{event.detail}</small></div>
-              </div>
-            )) : <div className="empty-state compact">No birthdays or work anniversaries today.</div>}
+
+      <section className="workspace-hero-cards">
+        <article className="clock-card">
+          <div className="clock-card-logo">
+            <img src={profilePhoto} alt="Profile" />
+            <label className="profile-photo-edit" title="Change profile photo">
+              <Camera size={14} />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(event) => updateImage(event, 'rc-profile-photo-v2', setProfilePhoto)}
+              />
+            </label>
           </div>
-        </div>
-        <div className="panel">
-          <div className="panel-heading"><div><span>Calendar</span><h3>Government holidays</h3></div></div>
-          <div className="holiday-list">
-            {currentYearHolidays.map((holiday) => (
-              <div key={holiday.date}>
-                <time dateTime={holiday.date}>{new Date(`${holiday.date}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</time>
-                <div><strong>{holiday.name}</strong><span>{holiday.category} holiday</span></div>
+          <div className="clock-card-person">
+            <strong>{profileEmployeeId} - {profileName}</strong>
+            <span>Yet to check-in</span>
+          </div>
+          <button className="clock-time" type="button" onClick={() => setShowWorkTotal((current) => !current)}>
+            {showWorkTotal ? `Today: ${workTotal}` : now.toLocaleTimeString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: false,
+            })}
+          </button>
+          <button onClick={onCheckIn}>Check-in / Check-out</button>
+        </article>
+        <article className="activities-card">
+          <header>
+            <h3>Activities</h3>
+            <div><Ellipsis size={18} /><SlidersHorizontal size={18} /></div>
+          </header>
+          <div className="activity-greeting">
+            <div><strong>{greeting}</strong><span>{profileName}</span><small>Have a productive day!</small></div>
+            <div className="greeting-sun" />
+          </div>
+          <div className="activity-reminder">
+            <Clock3 size={20} />
+            <div><strong>Check-in reminder</strong><span>Your shift has already started</span></div>
+            <div><strong>General</strong><span>9:00 AM - 6:00 PM</span></div>
+          </div>
+          <div className="activity-schedule">
+            <div><Clock3 size={20} /><strong>Work Schedule</strong></div>
+            <p>13-Dec-2026 - 19-Dec-2026</p>
+            <div className="activity-shift"><strong>General</strong><span>9:00 AM - 6:00 PM</span></div>
+            <div className="activity-week">
+              <span>Sun 13<small>Weekend</small></span>
+              <span>Mon 14<small>Absent</small></span>
+              <span>Tue 15</span>
+              <span>Wed 16</span>
+              <span>Thu 17</span>
+              <span>Fri 18</span>
+              <span>Sat 19<small>Weekend</small></span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      {reportees.length > 0 && <section className="workspace-bottom-grid">
+        {reportees.length > 0 && <article className="reportees-card">
+          <header><h3>People</h3></header>
+          <div className="reportee-list">
+            {reportees.map((person, index) => (
+              <div className="reportee-row" key={person.id}>
+                <div className={`reportee-avatar avatar-${index}`}>{person.avatar}</div>
+                <div><strong><span>{person.id}</span> · {person.name}</strong><small>{person.status}</small></div>
               </div>
             ))}
           </div>
-        </div>
-        <div className="panel">
-          <div className="panel-heading"><div><span>Work schedule</span><h3>General shift</h3></div></div>
-          <div className="shift-list">
-            <div><Clock3 size={18} /><div><strong>Monday – Friday</strong><span>9:30 AM – 6:00 PM</span></div></div>
-            <div><Clock3 size={18} /><div><strong>Saturday</strong><span>9:30 AM – 1:00 PM</span></div></div>
-            <div><CalendarDays size={18} /><div><strong>Sunday</strong><span>Weekly off</span></div></div>
-          </div>
-        </div>
-      </section>
-    </>
+          {employees.length > 3 && <button className="more-reportees">+{employees.length - 3} More</button>}
+        </article>}
+      </section>}
+
+      <button className="support-hub" onClick={() => navigate('helpdesk')}>
+        <HelpCircle size={20} />
+        <span>Support hub</span>
+      </button>
+    </div>
   )
 }

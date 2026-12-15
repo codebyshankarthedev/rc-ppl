@@ -37,13 +37,16 @@ export type Employee = {
   joiningDate?: string
   dateOfBirth?: string
   avatar: string
+  faceUrl?: string
+  faceDescriptor?: number[]
+  fingerprintRegistered?: boolean
 }
 
 export type LeaveRequest = {
   id: string
   employeeId?: string
   employee: string
-  type: 'Casual' | 'Sick' | 'Annual'
+  type: 'Planned' | 'Unplanned' | 'LOP' | 'Comp Off'
   from: string
   to: string
   days: number

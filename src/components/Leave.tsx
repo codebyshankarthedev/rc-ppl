@@ -11,9 +11,9 @@ export function Leave({ leaves, updateLeave, onApplyLeave }: {
     <>
       <div className="page-heading"><div><span>Time off</span><h2>Leave</h2><p>Manage leave policies, balances and approvals.</p></div><button className="button primary" onClick={onApplyLeave}><Plus size={17} /> Apply leave</button></div>
       <section className="metric-grid">
-        <Metric label="Casual leave" value="0 days" detail="No policy set" tone="green" icon={CalendarDays} />
-        <Metric label="Sick leave" value="0 days" detail="No policy set" tone="coral" icon={ShieldCheck} />
-        <Metric label="Annual leave" value="0 days" detail="No policy set" tone="blue" icon={CalendarCheck} />
+        <Metric label="Planned leave" value="0 days" detail="No policy set" tone="green" icon={CalendarDays} />
+        <Metric label="Unplanned leave" value="0 days" detail="No policy set" tone="coral" icon={ShieldCheck} />
+        <Metric label="LOP / Comp Off" value="0 days" detail="No policy set" tone="blue" icon={CalendarCheck} />
         <Metric label="Pending" value="0" detail="No requests" tone="amber" icon={Clock3} />
       </section>
       <div className="tabs"><button className="active">Leave requests</button><button>Leave balances</button><button>Holiday calendar</button><button>Leave policies</button></div>
